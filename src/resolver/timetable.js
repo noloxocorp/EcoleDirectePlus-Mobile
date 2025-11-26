@@ -214,9 +214,9 @@ const sortedTimetable = async (timetable) => {
 
     return finalSortedTimetable;
 };
-
-export default async function timetableResolver({ token, offset = 0 }) {
+export default async function timetableResolver({ token, offset = 0, currentIndex = 0 }) {
     const baseMonday = getPreviousMonday(CONFIG.dateNow);
+
     const requestedMonday = addDaysToDateString(baseMonday, offset * 7);
 
     const timetableResponse = await fetchApi(
@@ -224,7 +224,7 @@ export default async function timetableResolver({ token, offset = 0 }) {
         {
             body: {
                 dateDebut: requestedMonday,
-                dateFin: addDaysToDateString(requestedMonday, 13),
+                dateFin: addDaysToDateString(requestedMonday, 13), // ✅ Toujours 14 jours (2 semaines)
                 avecTrous: false,
             },
             headers: {
@@ -238,4 +238,3 @@ export default async function timetableResolver({ token, offset = 0 }) {
         ? fillHolidays(requestedMonday, addDaysToDateString(requestedMonday, 13))
         : await sortedTimetable(timetableResponse.data);
 }
-

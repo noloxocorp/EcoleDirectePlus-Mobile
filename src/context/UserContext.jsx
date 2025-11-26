@@ -9,7 +9,8 @@ export const UserProvider = ({ children }) => {
     const [isConnected, setIsConnected] = useState(false);
     // timetable
     const [sortedTimetableData, setSortedTimetableData] = useState(null);
-    const [currentIndex, setCurrentIndex] = useState(0); // ✅ AJOUTÉ
+    const [currentIndex, setCurrentIndex] = useState(0);
+    const [offset, setOffset] = useState(0);
     // grades
     const [sortedGradesData, setSortedGradesData] = useState(null);
     // homeworks
@@ -26,6 +27,8 @@ export const UserProvider = ({ children }) => {
             setSortedTimetableData,
             currentIndex,
             setCurrentIndex,
+            offset,
+            setOffset,
 
             // grades
             sortedGradesData,
@@ -46,6 +49,7 @@ export const UserProvider = ({ children }) => {
             userAccesToken,
             sortedTimetableData,
             currentIndex,
+            offset,
             isConnected,
             sortedGradesData,
             sortedHomeworksData,

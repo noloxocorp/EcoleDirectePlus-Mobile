@@ -27,12 +27,12 @@ height -= CONFIG.upper + 24; // ??? but works fine
 const screenHeight = height;
 
 export default function TimetableContent() {
-    const { userAccesToken, currentIndex, setCurrentIndex, sortedTimetableData, setSortedTimetableData } =
+    const { userAccesToken, currentIndex, offset, setOffset, setCurrentIndex, sortedTimetableData, setSortedTimetableData } =
         useUser();
 
     const navigation = useNavigation();
     const theme = useTheme();
-
+    const savedIndexRef = useRef(null);
     const scrollViewRef = useRef(null);
     const [loading, setLoading] = useState(true);
     const [showLoader, setShowLoader] = useState(false);
@@ -143,16 +143,24 @@ export default function TimetableContent() {
                     arrayLength={sortedTimetableData?.length}
                     getIndex={(i) => {
                     setCurrentIndex(i);
-                    console.log(`current index ${i + 1}/${sortedTimetableData?.length}`);
-                    if (currentIndex === 7 ) {
+                    const indexleft = sortedTimetableData.length - i - 1;
+                    console.log(`current index ${i + 1}/${sortedTimetableData?.length}, jours restants: ${indexleft}`);
+                    if (indexleft <= 3) {
+                        savedIndexRef.current = i;
                         setLoading(true)
+                        const nextOffset = offset + 1;
+                        setOffset(nextOffset);
                         storageServiceStates
-                            .getter({ originKey: "timetable" })
+                            .getter({ originKey: "timetable", currentIndex: savedIndexRef.current, offset: nextOffset })
                             .then((userTimetable) => {
-                                setSortedTimetableData(userTimetable);
+                                setSortedTimetableData([...sortedTimetableData, ...userTimetable]);
                                 setLoading(false);
-                                setCurrentIndex(7)
-
+                                setTimeout(() => {
+                                    if (savedIndexRef.current !== null) {
+                                        scrollViewRef.current?.scrollToIndex(savedIndexRef.current, false);
+                                        setCurrentIndex(savedIndexRef.current);
+                                    }
+                                }, 50);
                         });
                     }
                     }}
@@ -499,4 +507,3 @@ const styles = StyleSheet.create({
         backgroundColor: "rgb(10, 10, 10)",
     },
 });
-
