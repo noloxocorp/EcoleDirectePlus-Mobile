@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
-
 import { useFocusEffect, useNavigation, useTheme } from "@react-navigation/native";
-
 import Animated, {
     useAnimatedStyle,
     useSharedValue,
@@ -14,7 +12,6 @@ import VerticalScrollView from "../../../components/Layout/VerticalScrollView";
 import { CONFIG } from "../../../constants/config";
 import { GLOBALS_DATAS } from "../../../constants/device/globals";
 import { timetableConfig } from "../../../constants/features/timetableConfig";
-
 import { Text } from "../../../components/Ui/core";
 import { useUser } from "../../../context/UserContext";
 import { storageServiceStates } from "../../../helpers/storageService";
@@ -30,15 +27,13 @@ height -= CONFIG.upper + 24; // ??? but works fine
 const screenHeight = height;
 
 export default function TimetableContent() {
-    const { userAccesToken, sortedTimetableData, setSortedTimetableData } =
+    const { userAccesToken, currentIndex, setCurrentIndex, sortedTimetableData, setSortedTimetableData } =
         useUser();
 
     const navigation = useNavigation();
     const theme = useTheme();
 
     const scrollViewRef = useRef(null);
-
-    const [currentIndex, setCurrentIndex] = useState(0);
     const [loading, setLoading] = useState(true);
     const [showLoader, setShowLoader] = useState(false);
     const [timetableViewDims, setTimetableViewDims] = useState({
@@ -146,7 +141,21 @@ export default function TimetableContent() {
 
                 <VerticalScrollView
                     arrayLength={sortedTimetableData?.length}
-                    getIndex={(i) => setCurrentIndex(i)}
+                    getIndex={(i) => {
+                    setCurrentIndex(i);
+                    console.log(`current index ${i + 1}/${sortedTimetableData?.length}`);
+                    if (currentIndex === 7 ) {
+                        setLoading(true)
+                        storageServiceStates
+                            .getter({ originKey: "timetable" })
+                            .then((userTimetable) => {
+                                setSortedTimetableData(userTimetable);
+                                setLoading(false);
+                                setCurrentIndex(7)
+
+                        });
+                    }
+                    }}
                     ref={scrollViewRef}
                 >
                     {!loading &&

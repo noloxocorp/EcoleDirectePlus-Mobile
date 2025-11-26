@@ -9,10 +9,12 @@ export const UserProvider = ({ children }) => {
     const [isConnected, setIsConnected] = useState(false);
     // timetable
     const [sortedTimetableData, setSortedTimetableData] = useState(null);
+    const [currentIndex, setCurrentIndex] = useState(0); // ✅ AJOUTÉ
     // grades
     const [sortedGradesData, setSortedGradesData] = useState(null);
     // homeworks
     const [sortedHomeworksData, setSortedHomeworksData] = useState(null);
+    
     const contextValueUser = useMemo(
         () => ({
             globalUserData,
@@ -22,6 +24,8 @@ export const UserProvider = ({ children }) => {
             // timetable
             sortedTimetableData,
             setSortedTimetableData,
+            currentIndex,
+            setCurrentIndex,
 
             // grades
             sortedGradesData,
@@ -41,11 +45,13 @@ export const UserProvider = ({ children }) => {
             globalUserData,
             userAccesToken,
             sortedTimetableData,
+            currentIndex,
             isConnected,
             sortedGradesData,
             sortedHomeworksData,
         ]
     );
+    
     return (
         <UserContext.Provider value={contextValueUser}>
             {children}
@@ -54,4 +60,3 @@ export const UserProvider = ({ children }) => {
 };
 
 export const useUser = () => useContext(UserContext);
-
